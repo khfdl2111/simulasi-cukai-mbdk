@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator Cukai MBDK</title>
+<meta name="description" content="Simulator cukai minuman berpemanis dalam kemasan (MBDK): bandingkan tarif berjenjang berbasis kadar gula dengan tarif tunggal, per kemasan dan untuk seluruh pasar.">
+<meta property="og:title" content="Simulator Cukai MBDK Berjenjang">
+<meta property="og:description" content="Bandingkan tarif berjenjang berbasis kadar gula dengan tarif tunggal Rp1.500/liter.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#10295a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alat analisis kebijakan fiskal, tenang dan presisi seperti lampiran kajian Kemenkeu
+   IDEA: meja analis: daftar produk di kiri, lembar perhitungan di kanan
+   PICTURE: skala kadar gula horizontal berwarna 4 lapisan dengan penanda produk, plus batang komposisi pasar
+   COLOUR and TYPE: navy kepabeanan dominan, emas sebagai aksen tunggal, hijau-kuning-oranye-merah hanya untuk lapisan; IBM Plex
+   LAYOUT: bilah judul, menu minuman lengket di kiri, panel per kemasan, panel pasar, tab metodologi */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0b1428);--card:light-dark(#fff,#111d38);--ink:light-dark(#14203b,#e6ebf5);--mute:light-dark(#5b6782,#9fadc9);--navy:light-dark(#10295a,#9cbaf5);--line:light-dark(#dde3ee,#22325a);--soft:light-dark(#f0f3f9,#16244a);--gold:#e8a50f;--t0:#2e9e5b;--t1:#e2a312;--t2:#e07b24;--t3:#d14343}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h2{font-size:20px;font-weight:600;color:var(--navy)}
+.num,td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:13px}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar-top{background:#10295a;color:#fff}
+.bar-top .in{max-width:1320px;margin:0 auto;padding:22px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.bar-top h1{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;font-size:clamp(26px,3.2vw,36px)}
+.bar-top p{margin:6px 0 0;color:#c9d4ec;max-width:70ch;font-size:15px}
+.tag{display:inline-block;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:5px 12px;font-size:13px;color:#e4eaf7;white-space:nowrap}
+</style>
+<header class="bar-top"><div class="in">
+  <div><h1>Simulator Cukai MBDK Berjenjang</h1>
+  <p>Bandingkan tarif berjenjang berbasis kadar gula dengan tarif tunggal Rp1.500/liter, per kemasan dan untuk seluruh pasar.</p></div>
+  <span class="tag">Ilustrasi berbasis Sidabalok, Fadly &amp; Dewi (2026)</span>
+</div></header>
+
+<style>
+.shell{max-width:1320px;margin:0 auto;padding:24px max(4vw,16px) 40px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.menu{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.menu h2{font-size:16px;padding:16px 16px 4px}
+.menu .hint{padding:0 16px 10px;font-size:13px;color:var(--mute)}
+.cats{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 12px}
+.cats button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;min-height:34px;cursor:pointer}
+.cats button.act{background:#10295a;border-color:#10295a;color:#fff}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:calc(100vh - 230px);overflow:auto}
+.list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;min-height:56px}
+.list button:hover{background:var(--soft)}
+.list button[aria-pressed=true]{background:light-dark(#fff7e2,#2a2a1c);box-shadow:inset 4px 0 0 var(--gold)}
+.list b{font-weight:600;font-size:15px}
+.list span{font-size:13px;color:var(--mute);grid-column:1}
+.pill{font-style:normal;grid-row:1/3;grid-column:2;align-self:center;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.pill.p1{color:#14203b}
+.custom{padding:14px 16px;border-top:1px solid var(--line);display:grid;gap:10px}
+.custom label{font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.custom input[type=range]{width:100%;accent-color:#10295a}
+@media(max-width:960px){.shell{grid-template-columns:1fr}.menu{position:static}.list{max-height:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.list li{flex:0 0 230px;scroll-snap-align:start}.list button{border-right:1px solid var(--line);height:100%}.pill{grid-row:1;align-self:start}.list span{grid-column:1/3}}
+</style>
+<div class="shell">
+<aside class="menu" aria-label="Pilihan minuman">
+  <h2>Pilihan minuman</h2>
+  <div class="hint">Profil ilustratif, bukan merek tertentu.</div>
+  <div class="cats" id="cats"></div>
+  <ul class="list" id="list"></ul>
+  <details class="custom"><summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--navy)">Atur minuman sendiri</summary>
+    <div><label for="cg">Kadar gula <output id="cgO"></output></label><input type="range" id="cg" min="0" max="20" step="0.5"></div>
+    <div><label for="cv">Isi kemasan <output id="cvO"></output></label><input type="range" id="cv" min="100" max="1500" step="10"></div>
+    <div><label for="cp">Harga <output id="cpO"></output></label><input type="range" id="cp" min="1000" max="20000" step="500"></div>
+  </details>
+</aside>
+
+<main style="display:grid;gap:24px">
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin-bottom:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:40px;font-size:14px;font-weight:500;cursor:pointer}
+.seg button.act{background:#10295a;color:#fff}
+.prod{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.prod h3{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;font-size:clamp(24px,2.6vw,30px);color:var(--navy)}
+.scale{margin:22px 0 8px}
+.track{position:relative;display:flex;height:40px;border-radius:8px;overflow:visible}
+.track i{display:flex;align-items:center;padding-left:10px;font-style:normal;font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+.track i:first-child{border-radius:8px 0 0 8px}.track i:last-of-type{border-radius:0 8px 8px 0}
+.track i.p1{color:#14203b}
+.mk{position:absolute;top:-10px;bottom:-10px;width:0;border-left:3px solid #10295a;transition:left .25s}
+.mk::after{content:attr(data-l);position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:#10295a;color:#fff;font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.mk.new{border-left:3px dashed var(--t0)}.mk.new::after{background:var(--t0);top:auto;bottom:-26px}
+:root[data-theme=dark] .mk,.mk{border-left-color:light-dark(#10295a,#e6ebf5)}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mute);margin-top:4px}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ticks span:last-child{transform:translateX(-100%)}.ticks span:first-child{transform:none}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi.main{background:#10295a;border-color:#10295a;color:#fff}
+.kpi span{display:block;font-size:13px;color:var(--mute)}.kpi.main span{color:#c9d4ec}
+.kpi b{display:block;font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;font-size:clamp(26px,3vw,36px);line-height:1.2;color:var(--navy)}
+.kpi.main b{color:var(--gold)}
+.kpi em{font-style:normal;font-size:13px;color:var(--mute)}.kpi.main em{color:#c9d4ec}
+.note{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}
+.ref{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.ref input[type=range]{width:100%;accent-color:var(--t0)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:0 10px;min-height:34px;font-size:13px;cursor:pointer}
+.save{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.save div{border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.save .g{border-color:var(--t0)}.save .g b{color:var(--t0)}
+.save span{display:block;font-size:12px;color:var(--mute)}.save b{font-size:20px;color:var(--navy)}
+@media(max-width:700px){.kpis,.ref{grid-template-columns:1fr}.track i{font-size:0;padding:0}}
+</style>
+<section class="card" aria-labelledby="h-prod">
+  <div class="head"><h2 id="h-prod">Analisis per kemasan</h2>
+    <div class="seg" id="stage" role="group" aria-label="Tahap tarif"><button data-s="awal">Tahap awal 2027</button><button data-s="penuh">Tahap penuh 2029</button></div></div>
+  <div class="prod"><h3 id="pName"></h3><span class="mute num" id="pSpec"></span></div>
+  <div class="small mute" id="pSugar" style="margin-top:4px"></div>
+  <div class="scale"><div class="track" id="track"></div><div class="ticks" id="ticks"></div></div>
+  <div class="kpis">
+    <div class="kpi main"><span>Cukai tarif berjenjang</span><b id="kT"></b><em id="kT2"></em></div>
+    <div class="kpi"><span>Cukai tarif tunggal</span><b id="kF"></b><em id="kF2"></em></div>
+    <div class="kpi"><span>Selisih (berjenjang − tunggal)</span><b id="kD"></b><em id="kD2"></em></div>
+  </div>
+  <div class="note" id="pNote"></div>
+  <div class="ref">
+    <div><label for="rg" style="font-weight:600;font-size:15px">Simulasi reformulasi: kadar gula baru <output id="rgO" class="num"></output></label>
+      <input type="range" id="rg" min="0" max="20" step="0.5"><div class="chips" id="chips"></div></div>
+    <div class="save"><div class="g"><span>Hemat cukai, berjenjang</span><b class="num" id="sT"></b></div><div><span>Hemat cukai, tarif tunggal</span><b class="num" id="sF"></b></div>
+      <div><span>Lapisan setelah reformulasi</span><b id="sL"></b></div><div><span>Gula per kemasan</span><b class="num" id="sG"></b></div></div>
+  </div>
+</section>
+
+<style>
+.pols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pol{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.pol b{display:block;font-size:15px;font-weight:600;color:var(--navy)}.pol span{font-size:13px;color:var(--mute)}
+.pol[aria-pressed=true]{border-color:#10295a;box-shadow:inset 0 0 0 1px #10295a,0 0 0 3px light-dark(#fbe3a6,#4a3c10)}
+.mix{margin-top:20px}
+.mrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px;font-size:14px;font-weight:600}
+.stack{display:flex;height:30px;border-radius:6px;overflow:hidden}
+.stack i{display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600;color:#fff;transition:width .3s;overflow:hidden;white-space:nowrap}
+.stack i.p1{color:#14203b}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;font-weight:600;color:var(--mute);text-transform:none}
+td.n,th.n{text-align:right}
+tr.sel td{background:var(--soft);font-weight:600}
+.scroll{overflow-x:auto}
+@media(max-width:800px){.pols{grid-template-columns:1fr}}
+</style>
+<section class="card" aria-labelledby="h-mkt">
+  <div class="head"><h2 id="h-mkt">Dampak untuk seluruh pasar</h2><span class="small mute">per <span id="volL"></span> miliar liter MBDK · dibanding tanpa cukai</span></div>
+  <div class="pols" id="pols"></div>
+  <div class="kpis">
+    <div class="kpi"><span>Gula beredar</span><b id="mG"></b><em id="mG2"></em></div>
+    <div class="kpi"><span>Volume penjualan</span><b id="mV"></b><em id="mV2"></em></div>
+    <div class="kpi main"><span>Penerimaan cukai</span><b id="mR"></b><em id="mR2"></em></div>
+  </div>
+  <div class="mix"><div class="small" style="font-weight:600">Komposisi pasar menurut lapisan</div>
+    <div class="mrow"><span>Sebelum</span><div class="stack" id="mixA"></div></div>
+    <div class="mrow"><span>Sesudah</span><div class="stack" id="mixB"></div></div>
+    <div class="leg" id="leg"></div></div>
+  <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Skenario</th><th class="n">Gula beredar</th><th class="n">Volume</th><th class="n">Penerimaan</th></tr></thead><tbody id="tbl"></tbody></table></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;margin:-4px 0 16px}
+.tabs button{border:0;background:none;color:var(--mute);font-weight:600;padding:10px 14px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--gold)}
+.fx{display:grid;gap:10px}
+.fx div{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fx b{color:var(--navy);font-size:14px}.fx code{font-family:"IBM Plex Mono",monospace;font-size:14px}
+.fx small{grid-column:2;color:var(--mute);font-size:13px}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.form label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.form input,.grid input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:6px 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px 10px;align-items:center;font-size:14px;margin-top:16px}
+.grid .h{font-size:12px;color:var(--mute);font-weight:600}
+pre{background:#0b1a3a;color:#d6e2ff;border-radius:10px;padding:16px;font:13px/1.55 "IBM Plex Mono",monospace;overflow-x:auto;margin:10px 0 0}
+.btn{border:1px solid #10295a;background:var(--card);color:var(--navy);border-radius:8px;padding:0 14px;min-height:40px;font-weight:600;cursor:pointer}
+dl{margin:0}dt{font-weight:600;color:var(--navy);margin-top:12px}dd{margin:2px 0 0}
+@media(max-width:700px){.form{grid-template-columns:1fr 1fr}.fx div{grid-template-columns:1fr}.fx small{grid-column:1}}
+</style>
+<section class="card" aria-labelledby="h-met">
+  <h2 id="h-met" style="margin-bottom:12px">Metodologi</h2>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" aria-selected="true" data-t="t-rumus">Rumus</button><button role="tab" aria-selected="false" data-t="t-asumsi">Asumsi</button><button role="tab" aria-selected="false" data-t="t-kode">Kode Python</button><button role="tab" aria-selected="false" data-t="t-istilah">Istilah</button>
+  </div>
+  <div id="t-rumus" role="tabpanel"><div class="fx">
+    <div><b>Kelompok (lapisan)</b><code>0: g&lt;5 · 1: 5≤g&lt;8 · 2: 8≤g&lt;11 · 3: g≥11</code><small>g = kadar gula per 100 ml sesuai label gizi</small></div>
+    <div><b>Cukai per kemasan</b><code>Cukai = tarif lapisan × isi (ml) ÷ 1.000</code><small>Tarif dalam Rp per liter; harga tidak memengaruhi besarnya cukai</small></div>
+    <div><b>Kenaikan harga</b><code>Δharga = tarif ÷ harga per liter</code><small>Cukai diasumsikan dibebankan penuh ke harga (pass-through 100%)</small></div>
+    <div><b>Respons permintaan</b><code>ΔQ/Q = ε × Δharga</code><small>ε = elastisitas harga sendiri</small></div>
+    <div><b>Penerimaan</b><code>R = Σ tarifᵢ × Q₁ᵢ</code><small>Q₁ᵢ = volume lapisan i setelah respons permintaan</small></div>
+    <div><b>Gula beredar</b><code>G = Σ Q₁ᵢ × gᵢ × 10 ÷ 10⁶ (ton)</code><small>gᵢ = kadar titik tengah 3,5 · 6,5 · 9,5 · 12,5 g/100 ml</small></div>
+  </div></div>
+  <div id="t-asumsi" role="tabpanel" hidden>
+    <p class="small mute" style="margin-top:0">Nilai bawaan mengikuti makalah. Perubahan langsung memengaruhi seluruh hasil.</p>
+    <div class="form">
+      <div><label for="aF">Tarif tunggal (Rp/l)</label><input type="number" id="aF" step="100" min="0"></div>
+      <div><label for="aE">Elastisitas ε</label><input type="number" id="aE" step="0.01" max="0"></div>
+      <div><label for="aP">Harga rata-rata (Rp/l)</label><input type="number" id="aP" step="500" min="1000"></div>
+      <div><label for="aV">Volume (miliar liter)</label><input type="number" id="aV" step="0.1" min="0.1"></div>
+    </div>
+    <div class="grid" id="aG"></div>
+    <p class="small" id="aSum"></p>
+    <button class="btn" id="reset">Kembalikan asumsi makalah</button>
+  </div>
+  <div id="t-kode" role="tabpanel" hidden>
+    <button class="btn" id="copy">Salin kode</button>
+<pre id="code">ELASTISITAS, HARGA = -1.09, 12_000
+TARIF_PENUH = {0: 0, 1: 1_000, 2: 2_000, 3: 3_000}
+GULA = {0: 3.5, 1: 6.5, 2: 9.5, 3: 12.5}
+
+def tentukan_tier(g):
+    return 0 if g &lt; 5 else 1 if g &lt; 8 else 2 if g &lt; 11 else 3
+
+def cukai_per_kemasan(ml, tarif):
+    return tarif * ml / 1_000
+
+def simulasi_agregat(tarif, pangsa, Q=1e9):
+    q1 = {i: Q*s*(1 + ELASTISITAS*tarif[i]/HARGA) for i, s in pangsa.items()}
+    R = sum(q1[i]*tarif[i] for i in q1)
+    G = sum(q1[i]*GULA[i]*10 for i in q1) / 1e6
+    return R/1e12, sum(q1.values())/Q - 1, G</pre>
+  </div>
+  <div id="t-istilah" role="tabpanel" hidden><dl>
+    <dt>MBDK</dt><dd>Minuman berpemanis dalam kemasan: teh, kopi, minuman bersoda, isotonik, sari buah dengan gula tambahan, dan sejenisnya.</dd>
+    <dt>Tarif berjenjang</dt><dd>Tarif cukai per liter yang makin tinggi seiring kadar gula. Minuman di bawah 5 g/100 ml bebas cukai.</dd>
+    <dt>Tarif tunggal</dt><dd>Satu tarif per liter untuk semua MBDK, tanpa melihat kadar gula.</dd>
+    <dt>Reformulasi</dt><dd>Produsen mengubah resep agar kadar gula lebih rendah dan turun lapisan.</dd>
+    <dt>Elastisitas harga (ε)</dt><dd>Kepekaan pembelian terhadap harga. ε = −1,09: harga naik 10%, permintaan turun sekitar 10,9% (Widarjono et al., 2023).</dd>
+  </dl></div>
+</section>
+<p class="small mute" style="margin:0">Seluruh angka adalah ilustrasi berbasis asumsi, bukan prediksi. Sumber: Sidabalok, Fadly &amp; Dewi (2026); Widarjono et al. (2023); Scarborough et al. (2020). Batas konsumsi gula dewasa 50 g/hari (Kemenkes). Target penerimaan sem. II-2027 Rp1,7 triliun (Katadata, 2026).</p>
+</main>
+</div>
+
+<script>
+{
+const COL=["#2e9e5b","#e2a312","#e07b24","#d14343"],MID=[3.5,6.5,9.5,12.5],SH=["<5 g","5–<8 g","8–<11 g","≥11 g"],NM=["Hijau","Kuning","Oranye","Merah"];
+const D=[
+ {n:"Teh kemasan",c:"Teh",v:350,g:10,p:4000,src:1},
+ {n:"Teh rendah gula",c:"Teh",v:350,g:4,p:4500,src:1},
+ {n:"Teh susu",c:"Teh",v:300,g:8.5,p:6000},
+ {n:"Kopi susu siap minum",c:"Kopi & susu",v:220,g:12,p:6000,src:1},
+ {n:"Susu kotak berperisa",c:"Kopi & susu",v:200,g:9,p:5000},
+ {n:"Minuman bersoda",c:"Bersoda & energi",v:390,g:10.5,p:6500,src:1},
+ {n:"Minuman energi",c:"Bersoda & energi",v:250,g:11,p:8000},
+ {n:"Minuman isotonik",c:"Isotonik & sari buah",v:500,g:6,p:6500,src:1},
+ {n:"Sari buah + gula",c:"Isotonik & sari buah",v:250,g:12,p:4000,src:1},
+ {n:"Air rasa buah rendah gula",c:"Isotonik & sari buah",v:500,g:3,p:5000},
+];
+const CATS=["Semua","Teh","Kopi & susu","Bersoda & energi","Isotonik & sari buah"];
+const DEF={awal:[0,500,1500,2500],penuh:[0,1000,2000,3000],flat:1500,eps:-1.09,price:12000,vol:1,s0:[10,20,35,35],s1:[45,25,20,10],stage:"penuh",pol:2,cat:"Semua",sel:0,cu:{v:350,g:10,p:4000},r:null};
+let S;try{S=JSON.parse(localStorage.getItem("mbdk-sim4"))}catch(e){}
+if(!S||!S.awal)S=structuredClone(DEF);
+const save=()=>{try{localStorage.setItem("mbdk-sim4",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const nf=(x,d=0)=>new Intl.NumberFormat("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d}).format(x);
+const nf1=x=>nf(x,1).replace(/,0$/,"");
+const rp=x=>(x<0?"−":"")+"Rp"+nf(Math.abs(Math.round(x)));
+const pct=x=>(x>0?"+":x<0?"−":"")+nf(Math.abs(x),1)+"%";
+const tier=g=>g<5?0:g<8?1:g<11?2:3;
+const cur=()=>S.sel===-1?{n:"Minuman kustom",...S.cu}:D[S.sel];
+
+/* menu */
+function drawMenu(){
+  $("cats").innerHTML=CATS.map(c=>`<button class="${c===S.cat?"act":""}" data-c="${c}">${c}</button>`).join("");
+  const tar=S[S.stage];
+  $("list").innerHTML=D.map((d,i)=>({d,i})).filter(x=>S.cat==="Semua"||x.d.c===S.cat).map(({d,i})=>{const t=tier(d.g);
+    return `<li><button aria-pressed="${S.sel===i}" data-i="${i}"><b>${d.n}</b><span class="num">${d.v} ml · ${nf1(d.g)} g/100 ml · Rp${nf(d.p)}</span><em class="pill p${t}" style="background:${COL[t]}">${rp(tar[t]*d.v/1000)}</em></button></li>`}).join("");
+  const c=cur();$("cg").value=c.g;$("cv").value=c.v;$("cp").value=c.p;$("cgO").textContent=nf1(c.g)+" g/100 ml";$("cvO").textContent=nf(c.v)+" ml";$("cpO").textContent="Rp"+nf(c.p);
+}
+$("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.cat=b.dataset.c;drawMenu();save()};
+$("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.sel=+b.dataset.i;S.r=null;all()};
+["cg","cv","cp"].forEach((id,k)=>$(id).oninput=e=>{const c=cur();S.cu={v:c.v,g:c.g,p:c.p};S.cu[["g","v","p"][k]]=+e.target.value;S.sel=-1;S.r=null;all()});
+
+/* per kemasan */
+const MAXG=16,pos=g=>Math.min(g,MAXG)/MAXG*100;
+function drawProd(){
+  const c=cur(),t=tier(c.g),tar=S[S.stage];
+  if(S.r===null||S.r>c.g)S.r=c.g;
+  document.querySelectorAll("#stage button").forEach(b=>b.classList.toggle("act",b.dataset.s===S.stage));
+  $("pName").textContent=c.n;
+  $("pSpec").textContent=`${nf(c.v)} ml · ${nf1(c.g)} g gula/100 ml · Rp${nf(c.p)}`;
+  const gk=c.g*c.v/100;
+  $("pSugar").textContent=`${nf1(gk)} g gula per kemasan (±${nf1(Math.round(gk/4*2)/2)} sendok teh), ${nf(gk/50*100)}% batas gula harian orang dewasa.${D[S.sel]&&!D[S.sel].src?" Profil tambahan, bukan dari makalah.":""}`;
+  const b=[0,5,8,11,MAXG];
+  $("track").innerHTML=[0,1,2,3].map(i=>`<i class="p${i}" style="width:${(b[i+1]-b[i])/MAXG*100}%;background:${COL[i]}">${NM[i]} · Rp${nf(tar[i])}/l</i>`).join("")+
+    `<span class="mk" style="left:${pos(c.g)}%" data-l="${nf1(c.g)} g"></span>`+(S.r<c.g?`<span class="mk new" style="left:${pos(S.r)}%" data-l="baru ${nf1(S.r)} g"></span>`:"");
+  $("ticks").innerHTML=[0,5,8,11,16].map(v=>`<span style="left:${v/MAXG*100}%">${v===16?"16+":v} g</span>`).join("");
+  const ct=tar[t]*c.v/1000,cf=S.flat*c.v/1000,d=ct-cf;
+  $("kT").textContent=rp(ct);$("kT2").textContent=`Lapisan ${t} (${NM[t]}) · ${nf(c.p?ct/c.p*100:0,1)}% dari harga`;
+  $("kF").textContent=rp(cf);$("kF2").textContent=`Rp${nf(S.flat)}/l · ${nf(c.p?cf/c.p*100:0,1)}% dari harga`;
+  $("kD").textContent=(d>0?"+":"")+rp(d);$("kD2").textContent=d>0?"lebih mahal pada berjenjang":d<0?"lebih murah pada berjenjang":"sama";
+  $("pNote").innerHTML=t===0?`Kadar gula di bawah 5 g/100 ml: <b>bebas cukai</b> pada tarif berjenjang, sementara tarif tunggal tetap memungut ${rp(cf)} per kemasan.`
+    :`Pada tarif berjenjang beban cukai mengikuti kadar gula. Bila diturunkan ke bawah 5 g/100 ml, produsen menghemat <b>${rp(ct)}</b> per kemasan; pada tarif tunggal penghematannya Rp0.`;
+  /* reformulasi */
+  $("rg").max=c.g;$("rg").value=S.r;$("rgO").textContent=nf1(S.r)+" g/100 ml";
+  const t1=tier(S.r),sv=(tar[t]-tar[t1])*c.v/1000;
+  $("sT").textContent=rp(sv);$("sF").textContent="Rp0";$("sL").textContent=`${t1} · ${NM[t1]}`;$("sG").textContent=nf1(S.r*c.v/100)+" g";
+  const ch=[["Resep asli",c.g]];if(c.g>=2)ch.push(["−2 g",c.g-2]);if(t>1)ch.push(["Turun 1 lapisan",[0,5,8,11][t]-0.5]);if(t>0)ch.push(["Bebas cukai",4.5]);
+  const u=[];ch.forEach(x=>{if(!u.some(y=>y[1]===x[1]))u.push(x)});u.sort((a,b)=>b[1]-a[1]);
+  $("chips").innerHTML=u.map(x=>`<button data-r="${x[1]}">${x[0]} (${nf1(x[1])} g)</button>`).join("");
+}
+$("stage").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.stage=b.dataset.s;all()};
+$("rg").oninput=e=>{S.r=+e.target.value;drawProd();save()};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.r=+b.dataset.r;drawProd();save()};
+
+/* pasar */
+const norm=a=>{const t=a.reduce((x,y)=>x+y,0)||1;return a.map(x=>x/t)};
+function sim(tar,sh){const Q=S.vol*1e9,s=norm(sh),s0=norm(S.s0);let R=0,V=0,G=0,G0=0;const q=[];
+  for(let i=0;i<4;i++){q[i]=Math.max(0,Q*s[i]*(1+S.eps*tar[i]/S.price));R+=q[i]*tar[i];V+=q[i];G+=q[i]*MID[i]*10/1e6;G0+=Q*s0[i]*MID[i]*10/1e6}
+  return{R:R/1e12,dV:(V/Q-1)*100,dG:(G/G0-1)*100,G,G0,mix:q.map(x=>V?x/V*100:0)}}
+function drawMkt(){
+  const fl=[S.flat,S.flat,S.flat,S.flat],tar=S[S.stage],th=S.stage==="awal"?"awal":"penuh";
+  const P=[["Tarif tunggal",`Rp${nf(S.flat)}/l untuk semua MBDK`,fl,S.s0],["Berjenjang, tanpa reformulasi",`Tahap ${th}; resep tidak berubah`,tar,S.s0],["Berjenjang, dengan reformulasi",`Tahap ${th}; pasar bergeser ke lapisan rendah`,tar,S.s1]];
+  $("pols").innerHTML=P.map((p,i)=>`<button class="pol" aria-pressed="${i===S.pol}" data-i="${i}"><b>${p[0]}</b><span>${p[1]}</span></button>`).join("");
+  const r=sim(P[S.pol][2],P[S.pol][3]),f=sim(fl,S.s0),base=sim([0,0,0,0],S.s0);
+  $("volL").textContent=nf1(S.vol);
+  $("mG").textContent=pct(r.dG);$("mG2").textContent=`${nf(r.G0-r.G)} ton lebih sedikit dari ${nf(r.G0)} ton`;
+  $("mV").textContent=pct(r.dV);$("mV2").textContent=`Tarif tunggal: ${pct(f.dV)}`;
+  $("mR").textContent="Rp"+nf(r.R,2)+" T";$("mR2").textContent="Target pemerintah sem. II-2027: Rp1,7 T";
+  const st=m=>m.map((x,i)=>`<i class="p${i}" style="width:${x}%;background:${COL[i]}" title="${NM[i]} ${nf(x)}%">${x>=7?nf(x)+"%":""}</i>`).join("");
+  $("mixA").innerHTML=st(base.mix);$("mixB").innerHTML=st(r.mix);
+  $("leg").innerHTML=NM.map((n,i)=>`<span><i style="background:${COL[i]}"></i>${n}: ${SH[i]}/100 ml</span>`).join("");
+  const rows=[["Tarif tunggal",fl,S.s0,"0"],["Berjenjang awal, tanpa reformulasi",S.awal,S.s0,"1awal"],["Berjenjang awal, dengan reformulasi",S.awal,S.s1,"2awal"],["Berjenjang penuh, tanpa reformulasi",S.penuh,S.s0,"1penuh"],["Berjenjang penuh, dengan reformulasi",S.penuh,S.s1,"2penuh"]];
+  const key=S.pol===0?"0":S.pol+S.stage;
+  $("tbl").innerHTML=rows.map(x=>{const q=sim(x[1],x[2]);return `<tr class="${x[3]===key?"sel":""}"><td>${x[0]}</td><td class="n">${pct(q.dG)}</td><td class="n">${pct(q.dV)}</td><td class="n">Rp${nf(q.R,2)} T</td></tr>`}).join("");
+}
+$("pols").onclick=e=>{const b=e.target.closest(".pol");if(!b)return;S.pol=+b.dataset.i;drawMkt();save()};
+
+/* metodologi */
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);$(x.dataset.t).hidden=!on})};
+function drawForm(){
+  $("aF").value=S.flat;$("aE").value=S.eps;$("aP").value=S.price;$("aV").value=S.vol;
+  $("aG").innerHTML=`<span class="h">Lapisan</span><span class="h">Tarif awal</span><span class="h">Tarif penuh</span><span class="h">Pangsa awal %</span><span class="h">Pangsa reformulasi %</span>`+
+    [0,1,2,3].map(i=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL[i]};margin-right:6px"></i>${NM[i]}</span>`+["awal","penuh","s0","s1"].map(k=>`<input type="number" min="0" step="${k[0]==="s"?1:100}" data-k="${k}" data-i="${i}" value="${S[k][i]}" aria-label="${k} ${NM[i]}">`).join("")).join("");
+}
+$("aG").oninput=e=>{const el=e.target;if(!el.dataset.k)return;S[el.dataset.k][+el.dataset.i]=+el.value||0;all(false)};
+[["aF","flat"],["aE","eps"],["aP","price"],["aV","vol"]].forEach(([id,k])=>$(id).oninput=e=>{S[k]=+e.target.value||0;all(false)});
+$("reset").onclick=()=>{const k=["awal","penuh","flat","eps","price","vol","s0","s1"];k.forEach(x=>S[x]=structuredClone(DEF[x]));drawForm();all(false)};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("code").textContent);$("copy").textContent="Tersalin"}catch(e){$("copy").textContent="Salin manual dari kotak"}setTimeout(()=>$("copy").textContent="Salin kode",1800)};
+
+function all(){
+  const a=S.s0.reduce((x,y)=>x+y,0),b=S.s1.reduce((x,y)=>x+y,0);
+  $("aSum").textContent=Math.round(a)===100&&Math.round(b)===100?"Jumlah pangsa = 100%.":`Jumlah pangsa: awal ${nf(a)}%, reformulasi ${nf(b)}%; dinormalisasi otomatis ke 100%.`;
+  drawMenu();drawProd();drawMkt();save();
+}
+drawForm();all();
+}
+</script>
+</body>
+</html>
